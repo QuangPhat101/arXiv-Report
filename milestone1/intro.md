@@ -1,69 +1,25 @@
-# Milestone 1: Data Crawling
+# Chương 1: Milestone 1 — Thu thập Dữ liệu (Data Crawling)
 
-## Project overview
+## Thành viên thực hiện
 
-This project is part of the Introduction to Data Science course at VNUHCM-US (HCMUS). The project spans three milestones:
-1. Milestone 1 (Data Crawling): Scrape publication metadata, full-text LaTeX sources for all versions, and citation data.
-2. Milestone 2 (Parsing and Standardization): Parse LaTeX sources into document element trees and standardize citations into BibTeX.
-3. Milestone 3 (Reference Matching): Build and evaluate a reference matching model scored by MRR@5.
+- **Nguyễn Đức Anh Khôi** (`2506.05788` – `2506.10787`)
+- **Nguyễn Quang Phát** (`2505.10666` – `2505.15665`)
+- **Đoàn Ngọc Bảo** (`2503.21914` – `2504.02522`)
+- **Trần Nguyễn Quốc Khánh** (`2503.01914` – `2503.06913`)
 
-The corpus collected in this milestone provides the raw data for the parsing and modeling stages in Milestones 2 and 3. The pipeline collects native LaTeX source archives, complete version histories, and citation records from the Semantic Scholar Graph API instead of scraping compiled PDFs.
+## Tổng quan đồ án
 
-## Objectives and deliverables
+Đồ án thuộc môn **Nhập môn Khoa học Dữ liệu** tại Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM (HCMUS), xây dựng đường ống xử lý dữ liệu bài báo khoa học khép kín qua 3 giai đoạn:
 
-For every assigned paper ID, the pipeline runs four steps:
-- Query submission metadata and resolve the version list (v1 through the latest revision).
-- Download source archives from the arXiv export endpoint, unpack them, and keep only `.tex` and `.bib` files. Figures, images, and compiled binaries are dropped to save disk space without altering the LaTeX content.
-- Query Semantic Scholar to retrieve citation lists, paper titles, publication years, and external arXiv IDs.
-- Deduplicate and export the collected records into two tables: `papers` and `references`.
+1. **Milestone 1 (Thu thập dữ liệu):** Thu thập metadata bài báo, toàn bộ lịch sử phiên bản mã nguồn LaTeX (`v1..vN`) và metadata tài liệu tham khảo từ Semantic Scholar cho **20,000 bài báo arXiv**.
+2. **Milestone 2 (Phân tích cú pháp và chuẩn hóa):** Chuyển đổi mã nguồn LaTeX đa tệp thành cây phân cấp phần tử (`elements`, `hierarchy`), chuẩn hóa công thức toán học và khử trùng lặp xuyên phiên bản cùng thư mục BibTeX (`bibtex`).
+3. **Milestone 3 (Đối sánh trích dẫn):** Chuẩn hóa nhãn, trích xuất đặc trưng và huấn luyện mô hình học máy đối sánh các mục BibTeX với ID arXiv mục tiêu, đánh giá bằng `MRR@5` (trình bày chi tiết tại `README.md` của kho mã nguồn `arXiv-Project` và Poster cuối kỳ).
 
-The deliverables for Milestone 1 consist of:
-- The Python crawler codebase in the group repository.
-- This documentation site deployed on GitHub Pages with executable analysis notebooks.
-- The exported `papers` and `references` dataset tables.
+## Mục tiêu và sản phẩm đầu ra Milestone 1
 
-## Workload allocation and assigned ID ranges
+Với mỗi `arxiv_id` trong 20,000 bài báo được giao, hệ thống thực hiện 4 bước:
 
-The four team members each collected 5,000 papers, covering 20,000 papers in total.
-
-| Full Name | Student ID (MSSV) | Primary Modules | Assigned Month | Start ID | End ID | Volume | Range Type |
-|:---|:---|:---|:---|:---|:---|:---|:---|
-| Nguyễn Đức Anh Khôi | 24120076 | `utils.py`, `downloader.py`, `performance.ipynb` | 2025-06 | 5788 | 10787 | 5,000 | Single month |
-| Nguyễn Quang Phát | 24120117 | `crawler.py`, `implementation.md`, Project Architecture | 2025-05 | 10666 | 15665 | 5,000 | Single month |
-| Đoàn Ngọc Bảo | 24120168 | `discovery.py`, `references.py`, `aggregate.py` | 2025-03 into 2025-04 | 21914 | 2522 | 5,000 | Cross-month boundary |
-| Trần Nguyễn Quốc Khánh | 24120192 | `extractor.py`, `statistics.ipynb`, CI/CD Automation | 2025-03 | 1914 | 6913 | 5,000 | Single month |
-
-## Dataset specifications
-
-The pipeline generates two output tables:
-
-### The `papers` table
-Stores submission metadata and revision timestamps for each resolved paper:
-
-| Field | Type | Constraint | Description |
-|:---|:---|:---|:---|
-| `arxiv_id` | String | Non-null, Primary Key | Base identifier (e.g. `2505.10666`) |
-| `title` | String | Text | Title of the publication |
-| `authors` | List of Strings | Array | Author names |
-| `submission_date` | String | ISO 8601 Timestamp | Submission timestamp of the first version (v1) |
-| `revised_dates` | List of Strings | Array | Timestamps of subsequent revisions |
-| `venue` | String | Nullable | Journal or conference reference (`journal_ref`) |
-
-### The `references` table
-Stores citation records where the cited publication has a known arXiv ID (`ref_arxiv_id` is not null):
-
-| Field | Type | Constraint | Description |
-|:---|:---|:---|:---|
-| `arxiv_id` | String | Non-null, Foreign Key | Identifier of the citing paper |
-| `ref_arxiv_id` | String | Non-null | arXiv identifier of the cited paper |
-| `ref_title` | String | Text | Title of the cited paper |
-| `ref_authors` | List of Strings | Array | Authors of the cited paper |
-| `ref_submission_date` | String | Text / Year | Publication year or date of the cited paper |
-| `ref_s2_id` | String | Text | Semantic Scholar identifier (`paperId`) |
-
-## Report structure
-
-The report contains three main sections:
-1. [System Implementation](implementation.md): Pipeline architecture, rate limiting, and handling of edge cases like PDF-only papers and archive extraction security.
-2. [Dataset Statistics](statistics.ipynb): Summary tables and charts covering versions, authors, storage savings, and citation coverage.
-3. [Performance Benchmark](performance.ipynb): Wall time, memory usage, and storage measurements on Google Colab CPU.
+- Truy vấn arXiv API để thu thập metadata (`title`, `authors`, `submission_date`, `revised_dates`, `venue`) và toàn bộ danh sách phiên bản hợp lệ từ `v1` đến phiên bản mới nhất.
+- Tải gói mã nguồn `.tar.gz` / `.gz` cho từng phiên bản từ `export.arxiv.org`, hỗ trợ nối tiếp tải dở (`HTTP Range 206`).
+- Giải nén chọn lọc chỉ giữ lại các tệp `.tex` và `.bib`, chống lỗ hổng Zip Slip và loại bỏ tệp ảnh/PDF/binary để tiết kiệm hơn **92%** dung lượng đĩa.
+- Truy vấn Semantic Scholar Academic Graph API để lấy danh sách tham chiếu cho mỗi bài báo và ghi nhận minh bạch các trường hợp biên (`PDF_ONLY`, `HTTP 404` chưa index).

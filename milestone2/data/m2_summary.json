@@ -1,0 +1,40 @@
+{
+  "total_papers": 20000,
+  "total_versions_meta": 32910,
+  "m1_latex_versions": 30695,
+  "pdf_only_versions": 2215,
+  "parsed_versions": 30675,
+  "unparseable_or_empty_tex_versions": 20,
+  "empty_recorded_versions": 2235,
+  "parse_success_rate_over_latex_pct": 99.93,
+  "multi_version_papers": 8135,
+  "parsed_multi_version_papers": 8135,
+  "nodes_per_version": {
+    "mean": 419.25,
+    "median": 339.0,
+    "p95": 941.0,
+    "max": 8269
+  },
+  "total_pre_dedup_nodes": 12860547,
+  "total_post_dedup_elements": 8628421,
+  "overall_dedup_savings_pct": 32.91,
+  "multiver_pre_dedup_nodes": 9017953,
+  "multiver_post_dedup_elements": 4806223,
+  "multiver_dedup_savings_pct": 46.7,
+  "total_bibtex_entries": 812394,
+  "papers_with_bibtex": 15606,
+  "bibtex_per_paper": {
+    "mean": 52.06,
+    "median": 44.0,
+    "p95": 110.0,
+    "max": 4291
+  },
+  "bibtex_field_coverage_pct": {
+    "title": 99.73,
+    "authors": 90.27,
+    "year": 98.77,
+    "doi": 31.46,
+    "journal": 67.23,
+    "url": 21.57
+  }
+}

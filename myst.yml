@@ -1,12 +1,29 @@
 version: 1
 project:
-  title: arXiv Data Science Project
+  title: Đồ án Khoa học Dữ liệu arXiv (HCMUS)
   toc:
-    - file: milestone1/intro.md
-    - file: milestone1/implementation.md
-    - file: milestone1/statistics.ipynb
-    - file: milestone1/performance.ipynb
-      title: Performance Benchmarking
+    - file: README.md
+      title: Giới thiệu chung
+    - title: "Chương 1: Milestone 1 — Thu thập Dữ liệu"
+      children:
+        - file: milestone1/intro.md
+          title: Tổng quan Milestone 1
+        - file: milestone1/implementation.md
+          title: Kiến trúc Scraper
+        - file: milestone1/statistics.ipynb
+          title: Thống kê Dữ liệu M1
+        - file: milestone1/performance.ipynb
+          title: Đánh giá Hiệu năng Scraper
+    - title: "Chương 2: Milestone 2 — Phân tích Cú pháp & Chuẩn hóa"
+      children:
+        - file: milestone2/intro.md
+          title: Tổng quan Milestone 2
+        - file: milestone2/implementation.md
+          title: Kiến trúc Parser & Khử trùng lặp
+        - file: milestone2/statistics.ipynb
+          title: Thống kê Dữ liệu M2
+        - file: milestone2/performance.ipynb
+          title: Đánh giá Hiệu năng Parser
 
 site:
   template: book-theme
