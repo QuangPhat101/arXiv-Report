@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "22"
       - name: Install Jupyter Book
         run: pip install "jupyter-book>=2" ipykernel pandas numpy matplotlib plotly psutil tabulate
       # Notebooks are re-executed on every build; they read summary data in milestone1/data/ and milestone2/data/.
