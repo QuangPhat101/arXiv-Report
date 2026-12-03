@@ -1,15 +1,15 @@
 version: 1
 project:
-  title: arXiv Data Science Project
+  title: Đồ án Khoa học Dữ liệu arXiv
   toc:
     - file: index.md
-    - title: "Milestone 1: Data Crawling"
+    - title: "Milestone 1: Thu thập dữ liệu"
       children:
         - file: milestone1/intro.md
         - file: milestone1/implementation.md
         - file: milestone1/statistics.ipynb
         - file: milestone1/performance.ipynb
-    - title: "Milestone 2: Parsing and Standardization"
+    - title: "Milestone 2: Phân tích cú pháp và chuẩn hóa"
       children:
         - file: milestone2/overview.md
         - file: milestone2/implementation.md

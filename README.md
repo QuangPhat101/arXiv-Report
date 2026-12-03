@@ -1,20 +1,20 @@
-# arXiv Data Science Project: Report
+# Báo cáo đồ án Khoa học Dữ liệu arXiv
 
-Jupyter Book documentation for the Introduction to Data Science group project at VNUHCM University of Science (HCMUS), covering Milestone 1 (Data Crawling) and Milestone 2 (Parsing and Standardization).
+Tài liệu Jupyter Book cho đồ án môn Nhập môn Khoa học Dữ liệu tại Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM (HCMUS), trình bày toàn bộ phần thu thập dữ liệu (Milestone 1) và tách cấu trúc, chuẩn hóa dữ liệu (Milestone 2).
 
-## Local build and preview
+## Biên dịch và xem thử cục bộ
 
 ```bash
 pip install "jupyter-book>=2" ipykernel pandas numpy matplotlib psutil
 jupyter-book build --html --execute
 ```
 
-Static HTML output is written to `_build/html`. To preview locally on `http://localhost:3000`:
+Kết quả HTML tĩnh được xuất vào thư mục `_build/html`. Muốn mở máy chủ xem trực tiếp tại `http://localhost:3000`, chạy thêm:
 
 ```bash
 jupyter-book start
 ```
 
-## Deployment
+## Xuất bản tự động
 
-GitHub Actions (`.github/workflows/deploy.yml`) re-executes the notebooks from the checked-in artifacts in `milestone1/data/` and `milestone2/data/` and deploys `_build/html` to GitHub Pages on every push to `main`.
+Mỗi lần đẩy commit lên nhánh `main`, GitHub Actions (`.github/workflows/deploy.yml`) sẽ chạy lại toàn bộ notebook dựa trên các tệp tổng hợp trong `milestone1/data/` và `milestone2/data/`, sau đó tự động cập nhật trang GitHub Pages từ `_build/html`.

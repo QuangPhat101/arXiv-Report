@@ -1,58 +1,58 @@
-# arXiv Data Science Project
+# Đồ án Khoa học Dữ liệu arXiv
 
-## Overview
+## Bối cảnh và phạm vi
 
-This report documents the Introduction to Data Science group project at VNUHCM University of Science (HCMUS). The project builds an end-to-end academic data pipeline over 20,000 arXiv publications from March through June 2025. Every paper goes through raw source collection, structural LaTeX parsing, citation standardization, and Parquet publication for downstream reference matching.
+Trong đồ án môn Nhập môn Khoa học Dữ liệu tại Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM (HCMUS), nhóm xây dựng hệ thống xử lý dữ liệu học thuật trọn vòng cho 20,000 bài báo nộp trên arXiv từ tháng 3 đến tháng 6 năm 2025. Thay vì trích xuất văn bản từ PDF vốn dễ vỡ bố cục, hệ thống làm việc trực tiếp trên mã nguồn LaTeX gốc: thu thập đầy đủ mọi phiên bản nộp bài, tách cây cấu trúc tài liệu, chuẩn hóa danh mục tài liệu tham khảo và đóng gói thành các bảng Parquet phục vụ bài toán đối sánh trích dẫn ở giai đoạn cuối.
 
-Each milestone feeds its outputs directly into the next stage:
+Dữ liệu đi qua ba chặng nối tiếp nhau:
 
 ```mermaid
 flowchart LR
-    A["arXiv API & export.arxiv.org/src"] --> B["Milestone 1: Crawler"]
+    A["arXiv API & export.arxiv.org/src"] --> B["Milestone 1: Thu thập dữ liệu"]
     S["Semantic Scholar Graph API"] --> B
-    B --> C["Raw LaTeX (.tex/.bib) + JSON metadata"]
-    C --> D["Milestone 2: Parser & BibTeX Normalizer"]
-    D --> E["5 Sharded Parquet Tables (250 papers/shard)"]
-    E --> F["Milestone 3: Citation Matching Models"]
+    B --> C["Mã nguồn LaTeX (.tex/.bib) + metadata JSON"]
+    C --> D["Milestone 2: Tách cấu trúc & chuẩn hóa BibTeX"]
+    D --> E["5 bảng Parquet phân mảnh (250 bài/shard)"]
+    E --> F["Milestone 3: Đối sánh tài liệu tham khảo"]
 ```
 
-1. **Chapter 1: Milestone 1 (Data Crawling)** covers the multi-threaded acquisition pipeline across 20,000 papers (32,910 revisions), selective archive extraction that discards figure binaries while keeping native LaTeX untouched, Semantic Scholar citation crawling, corpus statistics, and runtime profiling on Google Colab CPU.
-2. **Chapter 2: Milestone 2 (Parsing and Standardization)** covers recursive LaTeX source expansion, deterministic hierarchical document trees, cross-version content deduplication, bibliography extraction and canonical key alignment, sharded Parquet export with Zstd compression, and structural corpus analysis.
+1. Milestone 1 (Thu thập dữ liệu): xây dựng bộ thu thập đa luồng xử lý 20,000 bài báo (32,910 phiên bản), lọc bỏ ảnh nhị phân ngay lúc giải nén để giữ nguyên mã nguồn LaTeX, truy xuất danh sách tham chiếu từ Semantic Scholar, phân tích đặc trưng tập dữ liệu và đo đạc hiệu năng thực tế trên Google Colab CPU.
+2. Milestone 2 (Phân tích cú pháp và chuẩn hóa): bung đệ quy toàn bộ tệp `.tex` lồng nhau, dựng cây cấu trúc tài liệu cho từng phiên bản, khử trùng lặp nội dung giữa các bản sửa, hợp nhất khóa trích dẫn BibTeX và xuất 5 bảng Parquet nén Zstd kèm kiểm định toàn vẹn.
 
-## Corpus and engineering summary
+## Các con số chính của toàn bộ tập dữ liệu
 
-All five core tables produced across Milestones 1 and 2 are stored in flat, streaming-ready Parquet format (80 shards per table, 250 papers per shard) with Zstd compression and dictionary encoding on categorical columns.
+Năm bảng cốt lõi của Milestone 1 và Milestone 2 đều lưu ở định dạng Parquet phẳng, đọc trực tiếp theo luồng (80 shard mỗi bảng, mỗi shard gồm 250 bài báo), nén bằng Zstd và mã hóa từ điển cho các cột phân loại.
 
-| Metric | Measured Value | Scope |
+| Chỉ số | Kết quả thực đo | Ghi chú phạm vi |
 | :--- | ---: | :--- |
-| Target arXiv papers | 20,000 | Four member ranges (5,000 papers each) |
-| Total paper versions crawled | 32,910 | Mean 1.65 versions per paper (max 26) |
-| LaTeX versions extracted (M1) | 30,695 (93.3%) | Remaining 2,215 versions (6.7%) are PDF-only |
-| Raw archive storage reduction (M1) | 92.3% | 141.40 GB raw archives down to 10.89 GB `.tex`/`.bib` (30,695 LaTeX versions) |
-| Semantic Scholar citation coverage | 94.4% | 853,363 raw references; 411,724 unique arXiv references |
-| LaTeX versions parsed into trees (M2) | 30,675 (99.93%) | Zero fatal parse exceptions across all 20,000 papers |
-| Hierarchy edges before deduplication | 12,860,547 | Total structural nodes across all parsed versions |
-| Unique elements after deduplication | 8,628,421 | 32.91% global reduction; 46.70% on multi-version papers |
-| Deduplicated BibTeX entries | 812,394 | Extracted across 15,606 papers (99.73% with titles) |
-| Combined M1 and M2 Parquet size | 766.01 MB | 22,733,086 rows compressed from 2,535.15 MB uncompressed |
+| Số bài báo arXiv mục tiêu | 20,000 | Chia đều cho 4 thành viên (5,000 bài mỗi dải ID) |
+| Tổng số phiên bản thu được | 32,910 | Trung bình 1.65 phiên bản/bài, nhiều nhất 26 phiên bản |
+| Phiên bản có mã nguồn LaTeX (M1) | 30,695 (93.3%) | 2,215 phiên bản còn lại (6.7%) chỉ có PDF |
+| Dung lượng tiết kiệm khi lọc ảnh (M1) | 92.3% | Rút từ 141.40 GB gói tải thô xuống 10.89 GB `.tex`/`.bib` (30,695 bản LaTeX) |
+| Tỷ lệ bài có dữ liệu trích dẫn S2 | 94.4% | 853,363 tham chiếu thô; 411,724 liên kết arXiv duy nhất |
+| Phiên bản LaTeX tách cây thành công (M2) | 30,675 (99.93%) | 0 lỗi làm dừng luồng trên đủ 20,000 bài |
+| Tổng số cạnh cây trước khử trùng lặp | 12,860,547 | Tổng nút cấu trúc tính trên tất cả phiên bản đã tách |
+| Số phần tử duy nhất sau khử trùng lặp | 8,628,421 | Giảm 32.91% toàn kho; giảm 46.70% ở nhóm bài đa phiên bản |
+| Số mục BibTeX sau khử trùng lặp | 812,394 | Trích từ 15,606 bài báo (99.73% có tiêu đề) |
+| Tổng dung lượng 5 bảng Parquet M1 và M2 | 766.01 MB | 22,733,086 dòng nén từ 2,535.15 MB dữ liệu cột chưa nén |
 
-## Project repositories and published datasets
+## Mã nguồn và dữ liệu công khai
 
-The codebase lives in a single shared repository, while the documentation book is deployed automatically from its own repository via GitHub Actions (`jupyter-book build --html --execute`). Each team member also hosts their assigned 5,000-paper slice as a public Hugging Face dataset.
+Mã nguồn Python của cả nhóm đặt chung trong một kho lưu trữ, tách riêng với kho báo cáo Jupyter Book tự động xuất bản qua GitHub Actions (`jupyter-book build --html --execute`). Ngoài ra, mỗi thành viên cũng phát hành dải 5,000 bài báo phụ trách lên Hugging Face.
 
-- Shared source code repository: [QuangPhat101/arXiv-Project](https://github.com/QuangPhat101/arXiv-Project)
-- Live Jupyter Book site: [quangphat101.github.io/arXiv-Report](https://quangphat101.github.io/arXiv-Report/)
-- Documentation repository: [QuangPhat101/arXiv-Report](https://github.com/QuangPhat101/arXiv-Report)
+- Mã nguồn xử lý: [QuangPhat101/arXiv-Project](https://github.com/QuangPhat101/arXiv-Project)
+- Trang báo cáo trực tuyến: [quangphat101.github.io/arXiv-Report](https://quangphat101.github.io/arXiv-Report/)
+- Kho lưu trữ báo cáo: [QuangPhat101/arXiv-Report](https://github.com/QuangPhat101/arXiv-Report)
 
-## Team members
+## Phân công thành viên
 
-| Full Name | Student ID (MSSV) | Assigned ID Range (5,000 papers) | Primary Modules | Published Hugging Face Dataset |
+| Họ và tên | MSSV | Dải ID phụ trách (5,000 bài) | Phần việc chính | Bộ dữ liệu Hugging Face |
 | :--- | :--- | :--- | :--- | :--- |
-| Nguyễn Đức Anh Khôi | 24120076 | `2506.05788` to `2506.10787` | `utils.py`, `downloader.py`, `performance.ipynb` | [domi301205/arxiv-citation-matching-khoi](https://huggingface.co/datasets/domi301205/arxiv-citation-matching-khoi) |
-| Nguyễn Quang Phát | 24120117 | `2505.10666` to `2505.15665` | `crawler.py`, `implementation.md`, architecture | [QuangPhat101/24120117](https://huggingface.co/datasets/QuangPhat101/24120117) |
-| Đoàn Ngọc Bảo | 24120168 | `2503.21914` to `2504.02522` | `discovery.py`, `references.py`, `bibtex_parser.py`, `run_m2_pipeline.py` | [doanbao3003/arxiv-citation-matching-bao](https://huggingface.co/datasets/doanbao3003/arxiv-citation-matching-bao) |
-| Trần Nguyễn Quốc Khánh | 24120192 | `2503.01914` to `2503.06913` | `extractor.py`, `parser.py`, `statistics.ipynb`, CI/CD | [KhanhTran1307/24120192](https://huggingface.co/datasets/KhanhTran1307/24120192) |
+| Nguyễn Đức Anh Khôi | 24120076 | `2506.05788` đến `2506.10787` | `utils.py`, `downloader.py`, `performance.ipynb` | [domi301205/arxiv-citation-matching-khoi](https://huggingface.co/datasets/domi301205/arxiv-citation-matching-khoi) |
+| Nguyễn Quang Phát | 24120117 | `2505.10666` đến `2505.15665` | `crawler.py`, `implementation.md`, kiến trúc | [QuangPhat101/24120117](https://huggingface.co/datasets/QuangPhat101/24120117) |
+| Đoàn Ngọc Bảo | 24120168 | `2503.21914` đến `2504.02522` | `discovery.py`, `references.py`, `bibtex_parser.py`, `run_m2_pipeline.py` | [doanbao3003/arxiv-citation-matching-bao](https://huggingface.co/datasets/doanbao3003/arxiv-citation-matching-bao) |
+| Trần Nguyễn Quốc Khánh | 24120192 | `2503.01914` đến `2503.06913` | `extractor.py`, `parser.py`, `statistics.ipynb`, CI/CD | [KhanhTran1307/24120192](https://huggingface.co/datasets/KhanhTran1307/24120192) |
 
-## Reproducibility and verification
+## Khả năng tái lập và kiểm định
 
-Every chart and summary table in this book executes during compilation from checked-in CSV and JSON artifacts under `milestone1/data/` and `milestone2/data/`. The Python modules in `arXiv-Project/src/` are covered by unit and acceptance tests in `arXiv-Project/tests/` (rate-limiter spacing under concurrency, HTTP 404 and retry handling during downloads, Zip Slip and symlink filtering, LaTeX hierarchy parsing, cross-version BibTeX merging and collision disambiguation, and structured parse-error reporting). During Parquet export, `src/export_hf_tables.py` also enforces hierarchy foreign-key checks and exact Arrow schema validation before committing shards.
+Toàn bộ biểu đồ và bảng số liệu trong báo cáo được tính lại tự động lúc biên dịch từ các tệp CSV và JSON lưu sẵn trong `milestone1/data/` và `milestone2/data/`. Phía mã nguồn, các module trong `arXiv-Project/src/` đi kèm bộ kiểm thử đơn vị và nghiệm thu tại `arXiv-Project/tests/`, kiểm tra từ giãn cách rate limiter đa luồng, tải tệp có retry và xử lý HTTP 404, chặn Zip Slip và symlink, cho tới tách cây LaTeX, hợp nhất và xử lý đụng độ khóa BibTeX xuyên phiên bản. Trước khi chốt từng shard Parquet, `src/export_hf_tables.py` buộc kiểm tra toàn vẹn khóa ngoại của `hierarchy` và đối chiếu khớp tuyệt đối Arrow schema.

@@ -1,69 +1,71 @@
-# Milestone 1: Data Crawling
+# Milestone 1: Thu thập dữ liệu
 
-## Project overview
+## Bài toán và động lực chọn mã nguồn LaTeX
 
-This chapter documents the data acquisition pipeline built for the Introduction to Data Science course at VNUHCM-US (HCMUS). The full project spans three connected milestones:
+Milestone 1 giải quyết bài toán đầu vào cho toàn bộ đồ án môn Nhập môn Khoa học Dữ liệu (HCMUS): thu thập sạch, đủ và có khả năng chạy tiếp cho 20,000 bài báo arXiv thuộc bốn tháng đầu năm 2025.
 
-1. Milestone 1 (Data Crawling): Collect submission metadata, native LaTeX source files for every available revision, and citation metadata from Semantic Scholar across 20,000 assigned arXiv papers.
-2. Milestone 2 (Parsing and Standardization): Parse every LaTeX revision into a hierarchical document tree, normalize text and display formulas, extract and deduplicate bibliography entries into BibTeX, and export sharded Parquet tables.
-3. Milestone 3 (Reference Matching): Construct a pairwise citation matching dataset from the `bibtex` and `references` tables, train ranking models evaluated by MRR@5, and publish predictions.
+Toàn đồ án gồm ba chặng liên kết chặt với nhau:
 
-Collecting native LaTeX source archives avoids lossy PDF text extraction. Source files preserve section nesting, equation boundaries, list structures, figure environments, and citation keys directly as authors wrote them, which gives the Milestone 2 parser exact structural markup to work with.
+1. Milestone 1 (Thu thập dữ liệu): lấy metadata nộp bài, tải mã nguồn LaTeX của từng phiên bản hiện có và gom danh sách tài liệu tham khảo từ Semantic Scholar cho đủ 20,000 bài báo.
+2. Milestone 2 (Phân tích cú pháp và chuẩn hóa): tách từng phiên bản LaTeX thành cây tài liệu phân cấp, chuẩn hóa câu văn cùng công thức toán, trích xuất và khử trùng lặp BibTeX, sau đó đóng gói thành các bảng Parquet phân mảnh.
+3. Milestone 3 (Đối sánh tài liệu tham khảo): dựng tập ghép cặp giữa bảng `bibtex` và `references`, huấn luyện mô hình xếp hạng theo thước đo MRR@5 và xuất bảng kết quả dự đoán.
 
-## Objectives and deliverables
+Đi thẳng vào gói mã nguồn LaTeX thay vì đọc PDF giúp giữ nguyên cấu trúc mà tác giả đã viết: thứ bậc đề mục, ranh giới công thức toán, danh sách gạch đầu dòng, môi trường hình vẽ và khóa trích dẫn đều hiện diện rõ ràng trong tệp văn bản thuần, giúp bộ tách cấu trúc ở Milestone 2 hoạt động chính xác hơn hẳn so với trích chữ từ PDF.
 
-For each assigned base arXiv identifier, the crawler executes four core operations:
+## Các tác vụ thu thập và đầu ra bàn giao
 
-1. Resolve submission metadata (title, authors, initial submission date, revision timestamp, optional journal venue) and determine the complete list of revisions from `v1` through the latest `vN`.
-2. Fetch the raw source archive for every version from `https://export.arxiv.org/src/{versioned_id}`, unpack it safely, and retain only `.tex` and `.bib` files. Figure binaries (`.png`, `.jpg`, `.pdf`, `.eps`), style classes, and compiled artifacts are discarded on extraction while leaving `\includegraphics` commands and `figure` environments intact inside the `.tex` files.
-3. Query the Semantic Scholar Graph API at `https://api.semanticscholar.org/graph/v1/paper/arXiv:{arxiv_id}` to retrieve each paper's reference list, including titles, authors, publication dates, venues, Semantic Scholar IDs, and external arXiv identifiers.
-4. Aggregate and deduplicate all collected folders into two canonical tables (`papers` and `references`) ready for downstream parsing and Parquet publication.
+Với mỗi mã bài báo arXiv cơ sở trong danh sách phân công, bộ thu thập thực hiện bốn việc:
 
-The deliverables for Milestone 1 consist of:
+1. Truy vấn metadata nộp bài (tiêu đề, tác giả, ngày nộp đầu tiên, các mốc chỉnh sửa, nơi công bố nếu có) và xác định trọn bộ phiên bản từ `v1` tới bản mới nhất `vN`.
+2. Tải gói nguồn từng phiên bản từ `https://export.arxiv.org/src/{versioned_id}`, giải nén an toàn rồi chỉ giữ lại tệp `.tex` và `.bib`. Ảnh nhị phân (`.png`, `.jpg`, `.pdf`, `.eps`), tệp style và tệp biên dịch trung gian bị bỏ qua ngay lúc giải nén, trong khi các dòng `\includegraphics` và khối `figure` bên trong tệp `.tex` vẫn còn nguyên vẹn.
+3. Gọi Semantic Scholar Graph API tại `https://api.semanticscholar.org/graph/v1/paper/arXiv:{arxiv_id}` để lấy danh sách tham chiếu kèm tiêu đề, tác giả, năm/ngày xuất bản, nơi đăng, mã Semantic Scholar và mã arXiv ngoài nếu bài được trích có mặt trên arXiv.
+4. Tổng hợp và khử trùng lặp thư mục thu thập được thành hai bảng chuẩn (`papers` và `references`) sẵn sàng nối sang Milestone 2.
 
-- The modular Python crawler and unit test suite in `arXiv-Project/src/` and `arXiv-Project/tests/`.
-- This Jupyter Book chapter hosted on GitHub Pages, with all tables and plots generated automatically during book compilation.
-- The local working corpus and aggregated `papers` and `references` tables covering all 20,000 papers.
+Sản phẩm hoàn thiện của Milestone 1 bao gồm:
 
-## Acquisition method selection
+- Bộ thu thập Python chia module kèm kiểm thử đơn vị trong `arXiv-Project/src/` và `arXiv-Project/tests/`.
+- Báo cáo kỹ thuật dạng Jupyter Book trên GitHub Pages với toàn bộ bảng số liệu và đồ thị chạy lại tự động khi biên dịch.
+- Thư mục dữ liệu làm việc cùng hai bảng `papers` và `references` phủ đủ 20,000 bài báo.
 
-Three standard interfaces exist for accessing arXiv metadata and sources. Choosing among them depends on whether the task requires repository-wide harvesting or targeted lookup over fixed ID ranges.
+## So sánh và lựa chọn nguồn truy xuất
 
-| Method | Interface | Scope in This Project | Reason for Choice or Exclusion |
+arXiv và hệ sinh thái xung quanh cung cấp nhiều giao diện khác nhau. Nhóm đối chiếu từng kênh theo đúng nhu cầu tra cứu trên các dải ID cố định trước khi chốt kiến trúc:
+
+| Nguồn / Giao diện | Hình thức truy cập | Quyết định | Lý do thực tế |
 | :--- | :--- | :--- | :--- |
-| arXiv Atom API (`arxiv.py >= 4.0.0`) | HTTP XML endpoint (`id_list` batches) | Selected for metadata and version discovery | Direct lookup of assigned base IDs in chunks of 50 to 100 returns the latest version suffix (`vN`) in a few minutes without downloading repository-wide dumps. |
-| OAI-PMH (`oaipmh.arxiv.org/oai`) | Bulk XML harvesting protocol | Not used | Optimized for date-window sweeps across all of arXiv; resumption tokens expire daily and cannot filter directly by arbitrary ID intervals. |
-| Kaggle arXiv snapshot | Static JSON Lines file | Not used | Static mirror that can lag behind recent March through June 2025 revisions and omits native LaTeX source files. |
-| `export.arxiv.org/src/{versioned_id}` | Direct HTTP archive endpoint | Selected for full-text LaTeX download | Supports fetching individual revisions (`v1`, `v2`, ...) directly on the dedicated export mirror, avoiding robot blocks on `arxiv.org`. |
-| Amazon S3 / GCS bulk tarballs | Monthly multi-paper `.tar` bundles | Not used | Requester-pays S3 storage requires downloading multi-gigabyte monthly chunks containing thousands of unassigned papers. |
-| Semantic Scholar Graph API | REST JSON endpoint | Selected for citation metadata | Supplies structured reference lists with `externalIds.ArXiv` mappings (including pre-2007 identifiers like `hep-th/9901001`) without parsing PDFs. |
+| arXiv Atom API (`arxiv.py >= 4.0.0`) | HTTP XML theo danh sách `id_list` | Chọn cho metadata và dò phiên bản | Cho phép hỏi thẳng từng lô 50 đến 100 mã bài báo, biết ngay hậu tố phiên bản mới nhất (`vN`) trong vài phút mà không cần tải toàn kho. |
+| OAI-PMH (`oaipmh.arxiv.org/oai`) | Thu hoạch XML hàng loạt | Loại | Thiết kế để quét theo ngày trên toàn arXiv; resumption token hết hạn theo ngày và không hỗ trợ lọc trực tiếp theo khoảng ID. |
+| Kaggle arXiv snapshot | Tệp JSON Lines tĩnh | Loại | Dữ liệu tĩnh dễ trễ nhịp so với các bản cập nhật tháng 3 đến tháng 6 năm 2025 và không chứa mã nguồn LaTeX. |
+| `export.arxiv.org/src/{versioned_id}` | Tải trực tiếp gói nguồn HTTP | Chọn để tải LaTeX | Hỗ trợ tải đích danh từng phiên bản (`v1`, `v2`, ...) qua mirror xuất dữ liệu chính thức, tránh cơ chế chặn bot trên tên miền `arxiv.org`. |
+| Amazon S3 / GCS bulk tarballs | Gói `.tar` gộp theo tháng | Loại | Kho S3 tính phí cho người tải (requester-pays) và ép tải hàng chục gigabyte chứa hàng nghìn bài nằm ngoài danh sách giao. |
+| Semantic Scholar Graph API | REST JSON | Chọn cho dữ liệu trích dẫn | Trả thẳng danh sách tài liệu tham khảo có cấu trúc kèm `externalIds.ArXiv` (giữ được cả mã cũ trước 2007 như `hep-th/9901001`) mà không phải tự phân tích PDF. |
 
-## Workload allocation and assigned ID ranges
+## Phân chia dải ID giữa các thành viên
 
-Each of the four team members collected 5,000 consecutive arXiv papers, totaling 20,000 papers across four months of 2025 submissions.
+Mỗi thành viên nhận một dải 5,000 bài báo liên tiếp, ghép lại thành 20,000 bài trải dài từ tháng 3 đến tháng 6 năm 2025.
 
-| Full Name | Student ID (MSSV) | Primary Modules | Assigned Month | Start ID | End ID | Volume | Range Type |
+| Họ và tên | MSSV | Module chính | Giai đoạn | ID bắt đầu | ID kết thúc | Số bài | Kiểu dải |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Nguyễn Đức Anh Khôi | 24120076 | `utils.py`, `downloader.py`, `performance.ipynb` | 2025-06 | `2506.05788` | `2506.10787` | 5,000 | Single month |
-| Nguyễn Quang Phát | 24120117 | `crawler.py`, `implementation.md`, architecture | 2025-05 | `2505.10666` | `2505.15665` | 5,000 | Single month |
-| Đoàn Ngọc Bảo | 24120168 | `discovery.py`, `references.py`, `aggregate.py` | 2025-03 to 2025-04 | `2503.21914` | `2504.02522` | 5,000 | Cross-month boundary |
-| Trần Nguyễn Quốc Khánh | 24120192 | `extractor.py`, `statistics.ipynb`, CI/CD | 2025-03 | `2503.01914` | `2503.06913` | 5,000 | Single month |
+| Nguyễn Đức Anh Khôi | 24120076 | `utils.py`, `downloader.py`, `performance.ipynb` | 2025-06 | `2506.05788` | `2506.10787` | 5,000 | Trong tháng |
+| Nguyễn Quang Phát | 24120117 | `crawler.py`, `implementation.md`, kiến trúc | 2025-05 | `2505.10666` | `2505.15665` | 5,000 | Trong tháng |
+| Đoàn Ngọc Bảo | 24120168 | `discovery.py`, `references.py`, `aggregate.py` | 2025-03 đến 2025-04 | `2503.21914` | `2504.02522` | 5,000 | Giao hai tháng |
+| Trần Nguyễn Quốc Khánh | 24120192 | `extractor.py`, `statistics.ipynb`, CI/CD | 2025-03 | `2503.01914` | `2503.06913` | 5,000 | Trong tháng |
 
-Handling the cross-month slice (`2503.21914` through `2504.02522`) required special ID generation logic. Monthly sequence numbers on arXiv do not run up to `99999`; March 2025 ended well below `25000`. Naive numeric iteration from `2503.21914` to `2503.99999` would generate over 75,000 nonexistent identifiers and waste hours on HTTP 404 lookups. In `src/crawler.py`, `generate_cross_month_ids` requires an explicit `--start-month-max` boundary so generation stops cleanly at the last valid March ID before continuing from `2504.00001` through `2504.02522`.
+Riêng dải giao hai tháng (`2503.21914` đến `2504.02522`) cần xử lý biên cẩn thận. Mã số thứ tự của arXiv trong tháng 3 năm 2025 chỉ dừng ở `2503.24391`, thấp hơn rất xa ngưỡng 5 chữ số `99999`. Nếu sinh dải số đơn thuần từ `2503.21914` tới `2503.99999`, bộ thu thập sẽ tạo ra hơn 75,000 mã ảo và mất nhiều giờ nhận HTTP 404. Vì thế, hàm `generate_cross_month_ids` trong `src/crawler.py` bắt buộc truyền `--start-month-max` để ngắt đúng ở bài cuối cùng của tháng 3 trước khi nối sang `2504.00001` đến `2504.02522`.
 
-## Local working directory organization
+## Cách tổ chức thư mục dữ liệu cục bộ
 
-During crawling, each paper is stored in an isolated folder named by its base arXiv ID, while a single campaign-level checkpoint tracks finished publications:
+Trên đĩa làm việc, mỗi bài báo nằm gọn trong một thư mục mang tên mã arXiv cơ sở, đi kèm tệp `checkpoint.txt` ghi danh sách các bài đã hoàn tất ở cấp chiến dịch:
 
 ```text
 data/
-├── checkpoint.txt              # One completed base arxiv_id per line (appended atomically)
+├── checkpoint.txt              # Mỗi dòng là một base arxiv_id đã hoàn tất (ghi nối nguyên tử)
 ├── 2505.10666/
-│   ├── metadata.json           # Paper metadata and full versions list ["2505.10666v1", ...]
-│   ├── references.json         # Complete Semantic Scholar reference list (100% retained locally)
+│   ├── metadata.json           # Metadata bài báo và danh sách phiên bản ["2505.10666v1", ...]
+│   ├── references.json         # Toàn bộ danh sách tham chiếu Semantic Scholar (giữ đủ 100% cục bộ)
 │   ├── v1/
-│   │   ├── .complete           # Stamp recording "SUCCESS|raw_bytes:<n>|extracted_bytes:<m>" or "PDF_ONLY|raw_bytes:0|extracted_bytes:0"
-│   │   ├── main.tex            # Unmodified LaTeX source files (including subfolders)
+│   │   ├── .complete           # Tệp đánh dấu "SUCCESS|raw_bytes:<n>|extracted_bytes:<m>" hoặc "PDF_ONLY|raw_bytes:0|extracted_bytes:0"
+│   │   ├── main.tex            # Tệp mã nguồn LaTeX nguyên bản (giữ nguyên cây thư mục con)
 │   │   └── references.bib
 │   └── v2/
 │       ├── .complete
@@ -71,42 +73,40 @@ data/
 └── ...
 ```
 
-Two storage conventions keep local collection clean and reproducible. First, `references.json` stores 100% of the references returned by Semantic Scholar, including non-arXiv journal articles and books; filtering down to rows with a non-null `ref_arxiv_id` happens later during table export in `src/aggregate.py` and `src/export_hf_tables.py`. Second, PDF-only versions still receive an empty version folder containing a `.complete` stamp marked `PDF_ONLY`, which prevents repeated re-downloads on resume and separates genuine source-less submissions from network failures.
+Cách lưu này giữ lại hai ưu điểm thực tế. Trước hết, `references.json` lưu trọn bộ danh sách tham chiếu mà Semantic Scholar trả về, kể cả bài tạp chí hay sách ngoài arXiv; bước lọc giữ các dòng có `ref_arxiv_id` chỉ thực hiện khi xuất bảng trong `src/aggregate.py` và `src/export_hf_tables.py`. Tiếp đó, những phiên bản chỉ có PDF vẫn được tạo thư mục rỗng kèm tệp đánh dấu `.complete` ghi `PDF_ONLY`, giúp lần chạy lại không tốn công tải lại mà cũng không bị nhầm với lỗi rớt mạng.
 
-## Dataset specifications
+## Lược đồ hai bảng đầu ra
 
-The Milestone 1 pipeline defines two canonical output tables that become part of the published six-table Hugging Face dataset.
+Milestone 1 chốt lược đồ cho hai bảng chuẩn nằm trong bộ dữ liệu phát hành trên Hugging Face.
 
-### The `papers` table
+### Bảng `papers`
 
-Stores publication-level metadata and revision timestamps for all 20,000 papers:
+Lưu metadata và lịch sử nộp, chỉnh sửa cho toàn bộ 20,000 bài báo:
 
-| Field | Arrow / Logical Type | Constraint | Description |
+| Cột | Kiểu Arrow / Logic | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `arxiv_id` | `string` | Non-null, Primary Key | Base identifier without version suffix (e.g., `2505.10666`) |
-| `title` | `string` | Text | Publication title with line breaks collapsed to single spaces |
-| `authors` | `list<string>` | Array | Ordered list of author names from the arXiv Atom feed |
-| `submission_date` | `string` | ISO 8601 Timestamp | Initial submission timestamp of `v1` (`paper.published.isoformat()`) |
-| `revised_dates` | `list<string>` | Array | Revision timestamp list (`paper.updated.isoformat()` when distinct from initial submission) |
-| `venue` | `string` | Nullable | Optional journal or conference reference (`journal_ref`) |
+| `arxiv_id` | `string` | Không null, Khóa chính | Mã định danh cơ sở bỏ hậu tố phiên bản (ví dụ `2505.10666`) |
+| `title` | `string` | Văn bản | Tiêu đề bài báo đã gộp ký tự xuống dòng thành khoảng trắng đơn |
+| `authors` | `list<string>` | Mảng | Danh sách tên tác giả đúng thứ tự từ arXiv Atom feed |
+| `submission_date` | `string` | Chuỗi ISO 8601 | Thời điểm nộp bản `v1` (`paper.published.isoformat()`) |
+| `revised_dates` | `list<string>` | Mảng | Danh sách mốc chỉnh sửa (`paper.updated.isoformat()` khi khác ngày nộp đầu) |
+| `venue` | `string` | Cho phép null | Tên tạp chí hoặc hội nghị (`journal_ref`) nếu tác giả khai báo |
 
-### The `references` table
+### Bảng `references`
 
-Stores citation pairs where the cited publication carries a known arXiv identifier (`ref_arxiv_id` is non-null). Rows are deduplicated on `(arxiv_id, ref_arxiv_id)`, yielding 411,724 unique citation links across the 20,000-paper corpus.
+Lưu các cặp trích dẫn mà tài liệu được trích mang mã arXiv hợp lệ (`ref_arxiv_id` khác null). Sau khi khử trùng lặp theo cặp `(arxiv_id, ref_arxiv_id)`, bảng thu được 411,724 liên kết trích dẫn duy nhất trên toàn tập 20,000 bài.
 
-| Field | Arrow / Logical Type | Constraint | Description |
+| Cột | Kiểu Arrow / Logic | Ràng buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `arxiv_id` | `string` | Non-null, Foreign Key | Base arXiv ID of the citing paper |
-| `ref_arxiv_id` | `string` | Non-null | arXiv ID of the cited paper (modern `YYMM.NNNNN` or legacy `archive/YYMMNNN` format) |
-| `ref_title` | `string` | Text | Title of the cited paper from Semantic Scholar |
-| `ref_authors` | `list<string>` | Array | Author names of the cited paper |
-| `ref_submission_date` | `string` | Nullable Text | Publication date (`publicationDate`) or four-digit year string fallback |
-| `ref_s2_id` | `string` | Nullable Text | Semantic Scholar `paperId` hash |
+| `arxiv_id` | `string` | Không null, Khóa ngoại | Mã arXiv cơ sở của bài đi trích dẫn |
+| `ref_arxiv_id` | `string` | Không null | Mã arXiv của bài được trích (dạng mới `YYMM.NNNNN` hoặc dạng cũ `archive/YYMMNNN`) |
+| `ref_title` | `string` | Văn bản | Tiêu đề bài được trích lấy từ Semantic Scholar |
+| `ref_authors` | `list<string>` | Mảng | Danh sách tên tác giả của bài được trích |
+| `ref_submission_date` | `string` | Văn bản, cho phép null | Ngày xuất bản (`publicationDate`) hoặc chuỗi năm 4 chữ số dự phòng |
+| `ref_s2_id` | `string` | Văn bản, cho phép null | Mã băm `paperId` của Semantic Scholar |
 
-## Report structure
+## Nội dung các phần tiếp theo
 
-The remaining pages in this chapter cover the engineering design, dataset measurements, and runtime behavior:
-
-1. [System Implementation](implementation.md): Module design, 3-stage Producer-Consumer concurrency, rate limiting, HTTP Range resumption, archive security, and edge-case recovery.
-2. [Dataset Statistics](statistics.ipynb): Executable analysis of all 20,000 papers across extraction rates, version counts, author distributions, storage savings per version and per paper, cross-range comparisons, and citation coverage.
-3. [Performance Benchmark](performance.ipynb): Controlled sequential versus parallel A/B benchmarking on Google Colab CPU, per-paper latency distributions, disk and memory profiles, and comparison against the distributed 20,000-paper crawl campaign.
+1. [Cài đặt hệ thống](implementation.md): kiến trúc 8 module, pipeline Producer-Consumer 3 giai đoạn, cơ chế điều tiết tốc độ, nối tải HTTP Range, an toàn giải nén và cách xử lý các ca biên.
+2. [Thống kê tập dữ liệu](statistics.ipynb): phân tích toàn bộ 20,000 bài báo theo tỷ lệ trích xuất, phân bố phiên bản, tác giả, dung lượng trước và sau khi lọc ảnh, độ đồng đều giữa bốn phân vùng và mức độ phủ trích dẫn.
+3. [Đánh giá hiệu năng](performance.ipynb): đối chứng A/B giữa chế độ tuần tự và song song trên Google Colab CPU, phân bố độ trễ từng bài, mức tiêu thụ RAM và ổ đĩa, đối chiếu cùng chiến dịch thu thập phân tán 20,000 bài.
