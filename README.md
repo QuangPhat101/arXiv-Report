@@ -1,19 +1,20 @@
-# Báo cáo Đồ án arXiv — Nhập môn Khoa học Dữ liệu (HCMUS)
+# arXiv Data Science Project: Report
 
-Báo cáo kỹ thuật trực tuyến dạng **Jupyter Book** cho đồ án môn **Nhập môn Khoa học Dữ liệu** (Hệ Chuẩn — Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM), bao gồm hai chương tương ứng với **Milestone 1 (Thu thập Dữ liệu)** và **Milestone 2 (Phân tích Cú pháp Phân cấp & Chuẩn hóa)**.
+Jupyter Book documentation for the Introduction to Data Science group project at VNUHCM University of Science (HCMUS), covering Milestone 1 (Data Crawling) and Milestone 2 (Parsing and Standardization).
 
-- **Trang xuất bản (GitHub Pages):** https://quangphat101.github.io/arXiv-Report/
-- **Kho mã nguồn chính (Code, M1–M2–M3 & Notebooks):** https://github.com/QuangPhat101/arXiv-Project
+## Local build and preview
 
-## Thành viên thực hiện
+```bash
+pip install "jupyter-book>=2" ipykernel pandas numpy matplotlib psutil
+jupyter-book build --html --execute
+```
 
-| MSSV | Họ và tên | Phân vùng arXiv ID (5,000 bài/người) |
-| :--- | :--- | :--- |
-| `24120076` | Nguyễn Đức Anh Khôi | `2506.05788` – `2506.10787` |
-| `24120117` | Nguyễn Quang Phát | `2505.10666` – `2505.15665` |
-| `24120168` | Đoàn Ngọc Bảo | `2503.21914` – `2504.02522` |
-| `24120192` | Trần Nguyễn Quốc Khánh | `2503.01914` – `2503.06913` |
+Static HTML output is written to `_build/html`. To preview locally on `http://localhost:3000`:
 
-## Tự động biên dịch
+```bash
+jupyter-book start
+```
 
-Mọi bảng biểu và đồ thị trong báo cáo được sinh trực tiếp từ dữ liệu tổng hợp tại `milestone1/data/` và `milestone2/data/` trong quá trình GitHub Actions chạy `jupyter-book build --html --execute`.
+## Deployment
+
+GitHub Actions (`.github/workflows/deploy.yml`) re-executes the notebooks from the checked-in artifacts in `milestone1/data/` and `milestone2/data/` and deploys `_build/html` to GitHub Pages on every push to `main`.
