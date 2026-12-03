@@ -1,0 +1,34 @@
+{
+  "environment": "Google Colab CPU",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_model": "AMD EPYC 7B12",
+  "cpu_cores": 2,
+  "system_ram_gb": 12.67,
+  "workers": 2,
+  "total_papers": 3802,
+  "wall_time_s": 292.664,
+  "wall_time_min": 4.88,
+  "avg_ms_per_paper": 76.98,
+  "throughput_papers_per_s": 12.99,
+  "peak_rss_mib": 1097.51,
+  "avg_rss_mib": 536.71,
+  "rss_samples": 1157,
+  "rows_by_table": {
+    "papers": 3802,
+    "references": 77865,
+    "elements": 1638932,
+    "hierarchy": 2412280,
+    "bibtex": 155313
+  },
+  "output_parquet_mb_by_table": {
+    "papers": 0.49,
+    "references": 9.65,
+    "elements": 106.09,
+    "hierarchy": 16.61,
+    "bibtex": 13.88
+  },
+  "version_coverage": {
+    "parsed": 5865,
+    "empty": 403
+  }
+}
