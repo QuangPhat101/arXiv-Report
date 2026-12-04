@@ -18,10 +18,11 @@ flowchart LR
 
 1. Milestone 1 (Thu thập dữ liệu): xây dựng bộ thu thập đa luồng xử lý 20,000 bài báo (32,910 phiên bản), lọc bỏ ảnh nhị phân ngay lúc giải nén để giữ nguyên mã nguồn LaTeX, truy xuất danh sách tham chiếu từ Semantic Scholar, phân tích đặc trưng tập dữ liệu và đo đạc hiệu năng thực tế trên Google Colab CPU.
 2. Milestone 2 (Phân tích cú pháp và chuẩn hóa): bung đệ quy toàn bộ tệp `.tex` lồng nhau, dựng cây cấu trúc tài liệu cho từng phiên bản, khử trùng lặp nội dung giữa các bản sửa, hợp nhất khóa trích dẫn BibTeX và xuất 5 bảng Parquet nén Zstd kèm kiểm định toàn vẹn.
+3. Milestone 3 (Đối sánh tài liệu tham khảo): chuẩn hóa nhãn trên 2,018 bài báo (20 bài gán nhãn thủ công và 1,998 bài gán nhãn tự động), trích xuất 8 đặc trưng không dùng mã định danh, huấn luyện mô hình xếp hạng XGBoost chấm theo MRR@5 và xuất bảng `predictions` lên các kho Hugging Face của thành viên.
 
 ## Các con số chính của toàn bộ tập dữ liệu
 
-Năm bảng cốt lõi của Milestone 1 và Milestone 2 đều lưu ở định dạng Parquet phẳng, đọc trực tiếp theo luồng (80 shard mỗi bảng, mỗi shard gồm 250 bài báo), nén bằng Zstd và mã hóa từ điển cho các cột phân loại.
+Năm bảng cốt lõi của Milestone 1 và Milestone 2 đều lưu ở định dạng Parquet phẳng, đọc trực tiếp theo luồng (80 shard mỗi bảng, mỗi shard gồm 250 bài báo), nén bằng Zstd và mã hóa từ điển cho các cột phân loại; kết hợp cùng bảng thứ 6 `predictions` của Milestone 3 trên các kho Hugging Face thành viên.
 
 | Chỉ số | Kết quả thực đo | Ghi chú phạm vi |
 | :--- | ---: | :--- |
@@ -35,6 +36,8 @@ Năm bảng cốt lõi của Milestone 1 và Milestone 2 đều lưu ở định
 | Số phần tử duy nhất sau khử trùng lặp | 8,628,421 | Giảm 32.91% toàn kho; giảm 46.70% ở nhóm bài đa phiên bản |
 | Số mục BibTeX sau khử trùng lặp | 812,394 | Trích từ 15,606 bài báo (99.73% có tiêu đề) |
 | Tổng dung lượng 5 bảng Parquet M1 và M2 | 766.01 MB | 22,733,086 dòng nén từ 2,535.15 MB dữ liệu cột chưa nén |
+| Bảng dự đoán Milestone 3 (predictions) | 105,620 dòng (4.12 MB) | 4 shard (1 shard mỗi thành viên) trên 2,018 bài báo gán nhãn |
+| Tổng quy mô 6 bảng phát hành Hugging Face | 770.13 MB | 22,838,706 dòng Parquet phẳng nén Zstd trên 4 kho thành viên |
 
 ## Mã nguồn và dữ liệu công khai
 

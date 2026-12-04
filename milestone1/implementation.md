@@ -2,7 +2,7 @@
 
 ## Tổ chức mã nguồn theo module
 
-Bộ thu thập dữ liệu Milestone 1 chia thành tám module Python trong `Project/src/`. Mỗi tệp đảm nhận một ranh giới rõ ràng (truyền tải mạng, giải nén gói nén, điều tiết tốc độ, checkpoint, đo đạc hiệu năng) để các bài kiểm thử đơn vị dễ dàng giả lập lớp HTTP mà không phụ thuộc kết nối ngoài.
+Bộ thu thập dữ liệu Milestone 1 chia thành tám module Python trong `arXiv-Project/src/`. Mỗi tệp đảm nhận một ranh giới rõ ràng (truyền tải mạng, giải nén gói nén, điều tiết tốc độ, checkpoint, đo đạc hiệu năng) để các bài kiểm thử đơn vị dễ dàng giả lập lớp HTTP mà không phụ thuộc kết nối ngoài.
 
 | Module | Số dòng | Điểm vào chính | Trách nhiệm |
 | :--- | ---: | :--- | :--- |
@@ -141,7 +141,7 @@ Khi truyền `--profile` hoặc `--stats-file`, `CrawlerProfiler` khởi chạy 
 | `threading`, `queue` | Vận hành mô hình Producer-Consumer, tạo hàng đợi giới hạn sức chứa để hãm ngược và bảo vệ các tài nguyên dùng chung. |
 | `psutil` | Đo định kỳ RAM RSS và CPU của toàn cây tiến trình trong quá trình chạy benchmark. |
 | `pandas`, `pyarrow` | Gom bảng dữ liệu và xuất Parquet trong `src/aggregate.py` cùng các notebook thống kê. |
-| `unittest` / `pytest` | Chạy bộ kiểm thử ngoại tuyến trong `Project/tests/` với phản hồi HTTP giả lập. |
+| `unittest` / `pytest` | Chạy bộ kiểm thử ngoại tuyến trong `arXiv-Project/tests/` với phản hồi HTTP giả lập. |
 
 ## Dòng lệnh thực thi và các cờ benchmark
 
@@ -172,7 +172,7 @@ python -m src.crawler \
 
 ### Kiểm thử đơn vị
 
-Bốn tệp kiểm thử trong `Project/tests/` chạy hoàn toàn ngoại tuyến nhờ giả lập lớp HTTP và thư mục tạm:
+Bốn tệp kiểm thử trong `arXiv-Project/tests/` chạy hoàn toàn ngoại tuyến nhờ giả lập lớp HTTP và thư mục tạm:
 
 - `tests/test_utils.py`: kiểm tra `RateLimiter` cho qua ngay lượt đầu và giữ đúng khoảng ngủ đơn điệu, `retry_with_backoff` lọc đúng mã lỗi được phép thử lại, và `setup_logger` ghi log ra tệp.
 - `tests/test_downloader.py`: kiểm tra `get_source_url`, tải luồng HTTP 200 ra đĩa, trả `None` khi gặp 404, hồi phục sau 429 và ném `RuntimeError` khi cạn lượt thử 503.

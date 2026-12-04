@@ -5,7 +5,7 @@ Tài liệu Jupyter Book cho đồ án môn Nhập môn Khoa học Dữ liệu t
 ## Biên dịch và xem thử cục bộ
 
 ```bash
-pip install "jupyter-book>=2" ipykernel pandas numpy matplotlib psutil
+pip install "jupyter-book>=2" ipykernel pandas numpy matplotlib plotly psutil tabulate
 jupyter-book build --html --execute
 ```
 

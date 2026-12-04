@@ -2,7 +2,7 @@
 
 ## Tổ chức bốn module của Milestone 2
 
-Phần tách cấu trúc và xuất bảng của Milestone 2 gọn trong bốn module Python thuộc `Project/src/`. Công việc được chia độc lập theo từng thư mục bài báo để toàn bộ các phiên bản của cùng một bài nằm gọn trong một tiến trình worker, thuận tiện cho việc đối chiếu và khử trùng lặp trước khi ghi ra Parquet.
+Phần tách cấu trúc và xuất bảng của Milestone 2 gọn trong bốn module Python thuộc `arXiv-Project/src/`. Công việc được chia độc lập theo từng thư mục bài báo để toàn bộ các phiên bản của cùng một bài nằm gọn trong một tiến trình worker, thuận tiện cho việc đối chiếu và khử trùng lặp trước khi ghi ra Parquet.
 
 | Module | Số dòng | Điểm vào chính | Trách nhiệm |
 | :--- | ---: | :--- | :--- |
@@ -119,7 +119,7 @@ Tệp `export_hf_tables.py` gom dữ liệu từ các thư mục thành viên th
 
 ## Kiểm thử đơn vị và nghiệm thu
 
-Ba bộ kiểm thử tự động trong `Project/tests/` xác minh hành vi của Milestone 2 trên các ca thực tế và ca biên:
+Ba bộ kiểm thử tự động trong `arXiv-Project/tests/` xác minh hành vi của Milestone 2 trên các ca thực tế và ca biên:
 
 - `tests/test_parser.py`: kiểm tra tách câu có bảo vệ (viết tắt, số thập phân, toán nội dòng, URL), bộ lọc văn xuôi `is_prose`, bung `\input` (có ngoặc và không ngoặc) cùng `\subfile`, hàm `find_main_tex` chọn thân bài dài nhất và bỏ qua macro chứa `\end{document}`, cây danh sách lồng nhau `enumerate`/`itemize`/`item`, lược bỏ mục `References` nhưng giữ `\appendix`, đổi khóa `\cite` qua `cite_map` và trả cây rỗng cho phiên bản chỉ có PDF.
 - `tests/test_bibtex_parser.py`: kiểm tra `clean_latex_markup`, bung `@String`, chuẩn hóa tên tác giả dạng `Họ, Tên` (loại `others`), phân tích `\bibitem` có lọc năm tách khỏi mã arXiv và DOI, cùng `build_cross_version_citation_map` (ghép theo tiêu đề và tác giả, ghép theo URL/DOI arXiv, không gộp khi chỉ trùng mỗi tiêu đề, cho phép bản đăng tạp chí cập nhật bản preprint cùng khóa, dùng volume/pages vượt qua lỗi chính tả tên tác giả và chấp nhận tên tạp chí viết tắt).
